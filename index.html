@@ -62,6 +62,12 @@ body{padding-bottom:100px}.tabs{display:none}
 const KEY='cateringMoneyV7';const OLD='cateringMoneyV2';
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
 function operationBackup(label){try{localStorage.setItem('cateringMoneyPreOpBackup',JSON.stringify({label,at:new Date().toISOString(),data:S}));}catch(e){}}
+// V20.0 fix: define the HTML escaping helper used by dashboard, customer and sync renderers.
+function esc(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+  });
+}
 function showUndo(label){let el=$('undoBar');if(!el)return;el.classList.remove('hidden');el.innerHTML=`${esc(label)} <button onclick="undoLastOperation()">Undo</button>`;clearTimeout(window._undoTimer);window._undoTimer=setTimeout(()=>el.classList.add('hidden'),15000)}
 function undoLastOperation(){try{let raw=localStorage.getItem('cateringMoneyPreOpBackup');if(!raw)return;let x=JSON.parse(raw);if(!x?.data)return;S=x.data;localStorage.removeItem('cateringMoneyPreOpBackup');save();$('undoBar')?.classList.add('hidden');alert('Undo completed.');}catch(e){alert('Undo failed: '+e.message)}}
 function recordSync(kind,result,detail=''){try{let h=JSON.parse(localStorage.getItem('cateringMoneySyncHistory')||'[]');h.unshift({at:new Date().toISOString(),kind,result,detail});h=h.slice(0,20);localStorage.setItem('cateringMoneySyncHistory',JSON.stringify(h));}catch(e){}renderSyncHistory()}
